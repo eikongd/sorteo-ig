@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcador Sorteo IG</title><link rel="stylesheet" href="style.css"></head>
+<body><main class="wrap">
+<header><h1>Marcador <span class="grad">Sorteo IG</span></h1>
+<p class="sub">Lee los comentarios de una publicación con tu propia sesión de Instagram. Gratis, sin tokens.</p></header>
+<section class="card">
+<h2>Instalar (una vez, desde computadora)</h2>
+<p>Arrastrá este botón a tu barra de marcadores:</p>
+<p class="center"><a id="bm" class="primary" style="display:inline-block;width:auto;padding:12px 22px;text-decoration:none" href="javascript:(function(){%20var%20APP='https://eikongd.github.io/sorteo-ig/';%20var%20ORIGIN='https://eikongd.github.io';%20var%20m=location.pathname.match(/%5C/(?:p|reel|reels|tv)%5C/([A-Za-z0-9_-]+)/);%20if(!m){alert('Abr%C3%AD%20primero%20una%20publicaci%C3%B3n%20de%20Instagram%20y%20volv%C3%A9%20a%20tocar%20el%20marcador.');return;}%20var%20win=window.open(APP,'sorteoig');%20var%20box=document.createElement('div');%20box.style.cssText='position:fixed;z-index:2147483647;top:12px;right:12px;background:%23111;color:%23fff;padding:10px%2014px;border-radius:10px;font:14px%20system-ui;box-shadow:0%204px%2020px%20%230008';%20document.body.appendChild(box);%20function%20say(t){box.textContent=t;}%20var%20src=null,out=null;%20function%20send(){if(src&amp;&amp;out){src.postMessage({type:'sorteo-data',url:location.href,comments:out},ORIGIN);say('Listo:%20'+out.length+'%20comentarios%20enviados%20al%20sorteo.');setTimeout(function(){box.remove();},4000);}}%20window.addEventListener('message',function(e){if(e.origin===ORIGIN&amp;&amp;e.data&amp;&amp;e.data.type==='sorteo-ready'){src=e.source;send();}});%20var%20A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';%20var%20id=BigInt(0);%20for(var%20i=0;i<m[1].length;i++){id=id*BigInt(64)+BigInt(A.indexOf(m[1][i]));}%20function%20sleep(ms){return%20new%20Promise(function(r){setTimeout(r,ms);});}%20(async%20function(){%20try{%20var%20res=[],minId='',MAX=2000;%20for(var%20page=0;page<200&amp;&amp;res.length<MAX;page++){%20var%20u='/api/v1/media/'+id+'/comments/?can_support_threading=true&amp;permalink_enabled=false'+(minId?'&amp;min_id='+encodeURIComponent(minId):'');%20var%20r=await%20fetch(u,{headers:{'x-ig-app-id':'936619743392459','x-requested-with':'XMLHttpRequest'},credentials:'include'});%20if(!r.ok)throw%20new%20Error('Instagram%20respondi%C3%B3%20HTTP%20'+r.status);%20var%20j=await%20r.json();%20(j.comments||[]).forEach(function(c){if(c.user&amp;&amp;c.user.username)res.push({username:c.user.username,text:c.text||'',pic:c.user.profile_pic_url||''});});%20say('Leyendo%20comentarios%E2%80%A6%20'+res.length);%20minId=j.next_min_id;%20if(!minId)break;%20await%20sleep(700+Math.random()*600);%20}%20out=res.slice(0,MAX);%20try{await%20navigator.clipboard.writeText(JSON.stringify(out));}catch(e){}%20send();%20if(!src)say('Le%C3%ADdos%20'+out.length+'.%20Esperando%20que%20abra%20la%20app%E2%80%A6%20(tambi%C3%A9n%20quedaron%20copiados).');%20}catch(err){say('Error:%20'+err.message);if(win)win.focus();}%20})();%20})();">📸 Leer comentarios</a></p>
+<h2 style="margin-top:18px">Usar</h2>
+<ol>
+<li>Entrá a <b>instagram.com</b> con tu cuenta y abrí la publicación del sorteo.</li>
+<li>Tocá el marcador “Leer comentarios”. Se abre esta app con los comentarios ya cargados.</li>
+<li>Elegí las reglas y tocá <b>Sortear</b>.</li>
+</ol>
+<p class="hint">Si el navegador no deja arrastrar o el marcador no abre la app, los comentarios quedan copiados al portapapeles: pegalos en la pestaña “Pegar”.</p>
+<p class="hint">Es una herramienta de uso personal que usa los mismos datos que ve tu navegador. Instagram puede cambiarlos sin aviso y no la permite de forma oficial: usala con moderación y con tu propia cuenta bajo tu responsabilidad.</p>
+</section>
+<p class="center"><a href="./" style="color:var(--mute)">← Volver al sorteo</a></p>
+</main></body></html>

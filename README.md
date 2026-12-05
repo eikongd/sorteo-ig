@@ -24,6 +24,10 @@ Para que nadie tenga que poner tokens, el token de Apify se guarda una sola vez 
 
 Con eso la página muestra solo el link y las reglas; "Opciones avanzadas" sigue permitiendo usar otros métodos. Los comentarios los paga tu cuenta de Apify (límite de 2.000 por sorteo en el Worker), así que conviene poner un tope de gasto mensual en Apify.
 
+## Marcador gratis para uso personal
+
+`bookmarklet.html` (se abre desde el pie de la app) instala un marcador del navegador. Estando en una publicación de instagram.com con tu sesión iniciada, lo tocás y abre la app con los comentarios y las fotos ya cargados. No usa tokens ni servicios de pago. Es de computadora, depende de datos internos de Instagram que pueden cambiar sin aviso, y no está permitido por sus condiciones de uso; usalo con moderación. Su código legible está en `bookmarklet/sorteo.js`.
+
 ## Notas importantes
 
 - El modo Apify envía `directUrls` y `resultsLimit` al actor `apify/instagram-comment-scraper` (configurable en "Actor"). Si Apify cambia los nombres de campos, hay que ajustar `fetchApify` en `app.js`. Las llamadas sincrónicas de Apify tienen un tope de unos 5 minutos: con publicaciones enormes, bajá el máximo.

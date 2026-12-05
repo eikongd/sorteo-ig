@@ -42,6 +42,16 @@
   // Convierte texto pegado a [{username, text}]. Una línea por comentario.
   function parsePasted(raw) {
     var out = [];
+    var trimmed = String(raw || '').trim();
+    if (trimmed.charAt(0) === '[') {
+      try {
+        var arr = JSON.parse(trimmed);
+        if (Array.isArray(arr)) {
+          return arr.filter(function (x) { return x && typeof x.username === 'string'; })
+            .map(function (x) { return { username: x.username, text: String(x.text || ''), pic: String(x.pic || '') }; });
+        }
+      } catch (e) { /* no era JSON: seguir con texto */ }
+    }
     String(raw || '').split(/\r?\n/).forEach(function (line) {
       line = line.trim();
       if (!line) return;
@@ -194,6 +204,7 @@
   var hasWorker = !!cfg.workerUrl;
   var mode = hasWorker ? 'worker' : 'apify';
   var busy = false;
+  var picMap = {};
 
   function setStatus(msg, bad) {
     var el = $('status');
@@ -260,7 +271,10 @@
 
   function loadComments(shortcode) {
     if (mode === 'paste') {
-      return Promise.resolve(parsePasted($('pasted').value));
+      return Promise.resolve(parsePasted($('pasted').value).map(function (c) {
+        if (!c.pic && picMap[c.username.toLowerCase()]) c.pic = picMap[c.username.toLowerCase()];
+        return c;
+      }));
     }
     if (mode === 'worker') {
       setStatus('Leyendo comentarios… puede tardar hasta un par de minutos.');
@@ -375,6 +389,20 @@
   }
 
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { setMode(t.dataset.mode); }); });
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!window.opener || e.source !== window.opener || !d || d.type !== 'sorteo-data' || !Array.isArray(d.comments)) return;
+    var rows = d.comments.slice(0, 5000).filter(function (c) { return c && USER_RE.test(String(c.username)); });
+    picMap = {};
+    rows.forEach(function (c) { if (typeof c.pic === 'string' && /^https:\/\//.test(c.pic)) picMap[c.username.toLowerCase()] = c.pic; });
+    $('url').value = typeof d.url === 'string' ? d.url.split('?')[0] : '';
+    validateUrl();
+    setMode('paste');
+    $('pasted').value = rows.map(function (c) { return c.username + ': ' + String(c.text || '').replace(/\s+/g, ' '); }).join('\n');
+    setStatus(rows.length + ' comentarios cargados desde Instagram. Elegí las reglas y tocá Sortear.');
+  });
+  if (window.opener) { try { window.opener.postMessage({ type: 'sorteo-ready' }, '*'); } catch (e) { /* ignorar */ } }
+
   $('advToggle').hidden = !hasWorker;
   $('advToggle').addEventListener('click', function () { setMode(mode === 'worker' ? 'apify' : 'worker'); });
   setMode(mode);
