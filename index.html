@@ -19,7 +19,8 @@
     <input id="url" type="url" inputmode="url" placeholder="https://www.instagram.com/p/XXXXXXXXXXX/" autocomplete="off">
     <p id="urlHint" class="hint"></p>
 
-    <div class="tabs" role="tablist">
+    <button id="advToggle" type="button" class="linkbtn" hidden>Opciones avanzadas</button>
+    <div id="tabs" class="tabs" role="tablist">
       <button class="tab" data-mode="api" role="tab">Mi cuenta</button>
       <button class="tab active" data-mode="apify" role="tab">Cualquier post</button>
       <button class="tab" data-mode="paste" role="tab">Pegar</button>
@@ -92,6 +93,7 @@
 
   <footer>Sorteo hecho con <code>crypto.getRandomValues</code>. Las fotos de perfil se cargan desde unavatar.io cuando están disponibles.</footer>
 </main>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

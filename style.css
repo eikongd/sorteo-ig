@@ -61,3 +61,6 @@ code{background:#101017;border:1px solid var(--line);border-radius:5px;padding:0
 .winner.backup .badge{margin:0}
 footer{margin-top:28px;text-align:center;color:var(--mute);font-size:.75rem}
 @media (prefers-reduced-motion:reduce){.pulse,.winner{animation:none}}
+
+.linkbtn{background:none;border:0;color:var(--mute);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;padding:10px 0 0}
+[hidden]{display:none!important}

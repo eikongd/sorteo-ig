@@ -165,8 +165,21 @@
     });
   }
 
+  function fetchWorker(workerUrl, postUrl, limit) {
+    return fetch(workerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: postUrl, limit: limit })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ('Error del servidor (HTTP ' + r.status + ')'));
+        return j.comments || [];
+      });
+    });
+  }
+
   var api = {
-    fetchApify: fetchApify, randInt: randInt, shuffle: shuffle, parseShortcode: parseShortcode, countMentions: countMentions,
+    fetchWorker: fetchWorker, fetchApify: fetchApify, randInt: randInt, shuffle: shuffle, parseShortcode: parseShortcode, countMentions: countMentions,
     parsePasted: parsePasted, buildEntries: buildEntries, pickWinners: pickWinners,
     findMediaId: findMediaId, fetchComments: fetchComments, apiBase: apiBase
   };
@@ -177,7 +190,9 @@
   if (typeof document === 'undefined') return;
 
   var $ = function (id) { return document.getElementById(id); };
-  var mode = 'apify';
+  var cfg = (typeof window !== 'undefined' && window.SORTEO_CONFIG) || {};
+  var hasWorker = !!cfg.workerUrl;
+  var mode = hasWorker ? 'worker' : 'apify';
   var busy = false;
 
   function setStatus(msg, bad) {
@@ -246,6 +261,10 @@
   function loadComments(shortcode) {
     if (mode === 'paste') {
       return Promise.resolve(parsePasted($('pasted').value));
+    }
+    if (mode === 'worker') {
+      setStatus('Leyendo comentarios… puede tardar hasta un par de minutos.');
+      return fetchWorker(cfg.workerUrl, $('url').value.trim(), 1000);
     }
     if (mode === 'apify') {
       var at = $('apifyToken').value.trim();
@@ -351,10 +370,14 @@
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.mode === m); });
     $('paneApi').hidden = m !== 'api';
     $('paneApify').hidden = m !== 'apify';
+    $('tabs').hidden = m === 'worker';
     $('panePaste').hidden = m !== 'paste';
   }
 
   document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { setMode(t.dataset.mode); }); });
+  $('advToggle').hidden = !hasWorker;
+  $('advToggle').addEventListener('click', function () { setMode(mode === 'worker' ? 'apify' : 'worker'); });
+  setMode(mode);
   $('url').addEventListener('input', validateUrl);
   $('go').addEventListener('click', raffle);
   $('again').addEventListener('click', raffle);

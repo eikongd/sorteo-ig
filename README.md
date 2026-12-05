@@ -13,6 +13,17 @@ Abrí `index.html` o publicá el repo con GitHub Pages (Settings → Pages → D
    - **Pegar**: un comentario por línea (`usuario`, `@usuario texto` o `usuario: texto`).
 3. Ajustá las reglas (ganadores, suplentes, menciones mínimas, palabra clave, usuarios excluidos) y tocá **Sortear**.
 
+## Que el usuario solo pegue el link (recomendado)
+
+Para que nadie tenga que poner tokens, el token de Apify se guarda una sola vez en un Cloudflare Worker tuyo:
+
+1. Creá una cuenta en [apify.com](https://apify.com) y copiá tu token (Settings → API & Integrations).
+2. En [Cloudflare](https://dash.cloudflare.com) → Workers & Pages → Create → Hello World, pegá el contenido de `worker/index.mjs` y desplegá.
+3. En el Worker → Settings → Variables and Secrets, agregá el secreto `APIFY_TOKEN` con tu token. Opcional: la variable `ALLOWED_ORIGIN` = `https://eikongd.github.io` para que solo tu página lo use.
+4. Copiá la URL del Worker en `config.js` (`workerUrl`) y subí el cambio.
+
+Con eso la página muestra solo el link y las reglas; "Opciones avanzadas" sigue permitiendo usar otros métodos. Los comentarios los paga tu cuenta de Apify (límite de 2.000 por sorteo en el Worker), así que conviene poner un tope de gasto mensual en Apify.
+
 ## Notas importantes
 
 - El modo Apify envía `directUrls` y `resultsLimit` al actor `apify/instagram-comment-scraper` (configurable en "Actor"). Si Apify cambia los nombres de campos, hay que ajustar `fetchApify` en `app.js`. Las llamadas sincrónicas de Apify tienen un tope de unos 5 minutos: con publicaciones enormes, bajá el máximo.
@@ -26,4 +37,5 @@ Abrí `index.html` o publicá el repo con GitHub Pages (Settings → Pages → D
 
 ```
 node tests/test.js
+node tests/worker.test.mjs
 ```
