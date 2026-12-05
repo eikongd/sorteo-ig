@@ -1,5 +1,5 @@
 const assert = require('assert');
-const S = require(process.argv[2] || '../app.js');
+const S = require(require('path').resolve(process.argv[2] || __dirname + '/../app.js'));
 
 // shortcode
 assert.strictEqual(S.parseShortcode('https://www.instagram.com/p/CxYz_12-ab/?igsh=abc'), 'CxYz_12-ab');

@@ -22,5 +22,5 @@ Abrí `index.html` o publicá el repo con GitHub Pages (Settings → Pages → D
 ## Tests
 
 ```
-node tests/test.js ./app.js
+node tests/test.js
 ```
