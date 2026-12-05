@@ -20,17 +20,29 @@
     <p id="urlHint" class="hint"></p>
 
     <div class="tabs" role="tablist">
-      <button class="tab active" data-mode="api" role="tab">Con API de Instagram</button>
-      <button class="tab" data-mode="paste" role="tab">Pegar comentarios</button>
+      <button class="tab" data-mode="api" role="tab">Mi cuenta</button>
+      <button class="tab active" data-mode="apify" role="tab">Cualquier post</button>
+      <button class="tab" data-mode="paste" role="tab">Pegar</button>
     </div>
 
-    <div id="paneApi">
+    <div id="paneApi" hidden>
       <label for="token">Token de acceso</label>
       <input id="token" type="password" placeholder="Token de la API de Instagram" autocomplete="off">
       <label for="userId">ID de usuario de Instagram <span class="opt">(opcional)</span></label>
       <input id="userId" type="text" inputmode="numeric" placeholder="Solo si tu token es de Facebook Login" autocomplete="off">
       <label class="check"><input id="remember" type="checkbox"> Recordar token en este navegador</label>
       <p class="hint">Solo funciona con publicaciones de <b>tu propia</b> cuenta profesional (Business/Creator). El token se usa únicamente desde tu navegador. Mirá el README.</p>
+    </div>
+
+    <div id="paneApify">
+      <label for="apifyToken">Token de Apify</label>
+      <input id="apifyToken" type="password" placeholder="apify_api_..." autocomplete="off">
+      <label for="apifyLimit">Máximo de comentarios a leer</label>
+      <input id="apifyLimit" type="number" min="10" max="10000" value="1000">
+      <label for="apifyActor">Actor <span class="opt">(avanzado)</span></label>
+      <input id="apifyActor" type="text" value="apify/instagram-comment-scraper" autocomplete="off">
+      <label class="check"><input id="rememberApify" type="checkbox"> Recordar token en este navegador</label>
+      <p class="hint">Lee los comentarios de <b>cualquier publicación pública</b> a partir del link, usando un servicio externo (Apify, de pago por uso, con crédito gratis mensual). Incluye la foto de perfil real. Mirá el README.</p>
     </div>
 
     <div id="panePaste" hidden>

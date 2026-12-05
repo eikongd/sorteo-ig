@@ -70,7 +70,7 @@
       if (kw && text.toLowerCase().indexOf(kw) === -1) return;
       if (seen[key]) return;
       seen[key] = true;
-      list.push({ username: u, text: text });
+      list.push({ username: u, text: text, pic: c.pic || '' });
     });
     return list;
   }
@@ -143,8 +143,30 @@
     });
   }
 
+  // Lee comentarios de cualquier publicación pública con un actor de Apify (token del usuario).
+  function fetchApify(token, actor, postUrl, limit) {
+    var url = 'https://api.apify.com/v2/acts/' + encodeURIComponent(actor.replace('/', '~')) +
+      '/run-sync-get-dataset-items?token=' + encodeURIComponent(token);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ directUrls: [postUrl], resultsLimit: limit, includeNestedComments: false })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j; try { j = JSON.parse(t); } catch (e) { j = null; }
+        if (r.status === 408) throw new Error('Apify tardó demasiado (publicación con muchos comentarios). Bajá el máximo de comentarios.');
+        if (r.status === 401 || r.status === 403) throw new Error('Token de Apify inválido o sin permisos.');
+        if (!r.ok) throw new Error((j && j.error && j.error.message) || ('Apify respondió HTTP ' + r.status));
+        if (!Array.isArray(j)) throw new Error('Respuesta inesperada de Apify.');
+        return j.filter(function (x) { return x && x.ownerUsername; }).map(function (x) {
+          return { username: x.ownerUsername, text: x.text || '', pic: x.ownerProfilePicUrl || '' };
+        });
+      });
+    });
+  }
+
   var api = {
-    randInt: randInt, shuffle: shuffle, parseShortcode: parseShortcode, countMentions: countMentions,
+    fetchApify: fetchApify, randInt: randInt, shuffle: shuffle, parseShortcode: parseShortcode, countMentions: countMentions,
     parsePasted: parsePasted, buildEntries: buildEntries, pickWinners: pickWinners,
     findMediaId: findMediaId, fetchComments: fetchComments, apiBase: apiBase
   };
@@ -155,7 +177,7 @@
   if (typeof document === 'undefined') return;
 
   var $ = function (id) { return document.getElementById(id); };
-  var mode = 'api';
+  var mode = 'apify';
   var busy = false;
 
   function setStatus(msg, bad) {
@@ -172,7 +194,7 @@
   }
 
   // Avatar con foto de perfil (unavatar.io) y fallback con iniciales.
-  function avatarEl(username, extraClass) {
+  function avatarEl(username, extraClass, pic) {
     var d = document.createElement('div');
     d.className = 'avatar ' + (extraClass || '');
     d.style.background = 'hsl(' + hue(username) + ',55%,45%)';
@@ -180,8 +202,11 @@
     var img = new Image();
     img.alt = 'Foto de perfil de @' + username;
     img.referrerPolicy = 'no-referrer';
+    var fallback = 'https://unavatar.io/instagram/' + encodeURIComponent(username) + '?fallback=false';
+    var triedFallback = !pic;
     img.onload = function () { d.textContent = ''; d.appendChild(img); };
-    img.src = 'https://unavatar.io/instagram/' + encodeURIComponent(username) + '?fallback=false';
+    img.onerror = function () { if (!triedFallback) { triedFallback = true; img.src = fallback; } };
+    img.src = pic || fallback;
     return d;
   }
 
@@ -204,14 +229,14 @@
 
     if (main) {
       card.appendChild(badge);
-      card.appendChild(avatarEl(entry.username, 'big'));
+      card.appendChild(avatarEl(entry.username, 'big', entry.pic));
       card.appendChild(h);
       if (entry.text) {
         var p = document.createElement('p'); p.className = 'txt'; p.textContent = '“' + entry.text + '”';
         card.appendChild(p);
       }
     } else {
-      card.appendChild(avatarEl(entry.username));
+      card.appendChild(avatarEl(entry.username, '', entry.pic));
       info.appendChild(badge); info.appendChild(h);
       card.appendChild(info);
     }
@@ -221,6 +246,13 @@
   function loadComments(shortcode) {
     if (mode === 'paste') {
       return Promise.resolve(parsePasted($('pasted').value));
+    }
+    if (mode === 'apify') {
+      var at = $('apifyToken').value.trim();
+      if (!at) return Promise.reject(new Error('Falta el token de Apify.'));
+      setStatus('Leyendo comentarios… puede tardar hasta un par de minutos.');
+      return fetchApify(at, $('apifyActor').value.trim() || 'apify/instagram-comment-scraper',
+        $('url').value.trim(), Math.max(10, parseInt($('apifyLimit').value, 10) || 1000));
     }
     var token = $('token').value.trim();
     if (!token) return Promise.reject(new Error('Falta el token de acceso.'));
@@ -266,6 +298,12 @@
     busy = true; $('go').disabled = true; setStatus('');
     $('stage').hidden = true; $('results').innerHTML = ''; $('again').hidden = true;
 
+    if (mode === 'apify') {
+      try {
+        if ($('rememberApify').checked) localStorage.setItem('sorteoig.apify', $('apifyToken').value.trim());
+        else localStorage.removeItem('sorteoig.apify');
+      } catch (e) { /* ignorar */ }
+    }
     if (mode === 'api') {
       try {
         if ($('remember').checked) localStorage.setItem('sorteoig.token', $('token').value.trim());
@@ -312,6 +350,7 @@
     mode = m;
     document.querySelectorAll('.tab').forEach(function (t) { t.classList.toggle('active', t.dataset.mode === m); });
     $('paneApi').hidden = m !== 'api';
+    $('paneApify').hidden = m !== 'apify';
     $('panePaste').hidden = m !== 'paste';
   }
 
@@ -324,5 +363,7 @@
     var tk = localStorage.getItem('sorteoig.token');
     if (tk) { $('token').value = tk; $('remember').checked = true; }
     $('userId').value = localStorage.getItem('sorteoig.userId') || '';
+    var ak = localStorage.getItem('sorteoig.apify');
+    if (ak) { $('apifyToken').value = ak; $('rememberApify').checked = true; }
   } catch (e) { /* ignorar */ }
 })(typeof window !== 'undefined' ? window : globalThis);
