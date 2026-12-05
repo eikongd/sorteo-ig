@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo IG</title>
+<meta name="description" content="Sorteo aleatorio para publicaciones de Instagram">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Sorteo <span class="grad">IG</span></h1>
+    <p class="sub">Pegá el link de la publicación y sorteá entre quienes comentaron.</p>
+  </header>
+
+  <section class="card">
+    <label for="url">Link de la publicación</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://www.instagram.com/p/XXXXXXXXXXX/" autocomplete="off">
+    <p id="urlHint" class="hint"></p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-mode="api" role="tab">Con API de Instagram</button>
+      <button class="tab" data-mode="paste" role="tab">Pegar comentarios</button>
+    </div>
+
+    <div id="paneApi">
+      <label for="token">Token de acceso</label>
+      <input id="token" type="password" placeholder="Token de la API de Instagram" autocomplete="off">
+      <label for="userId">ID de usuario de Instagram <span class="opt">(opcional)</span></label>
+      <input id="userId" type="text" inputmode="numeric" placeholder="Solo si tu token es de Facebook Login" autocomplete="off">
+      <label class="check"><input id="remember" type="checkbox"> Recordar token en este navegador</label>
+      <p class="hint">Solo funciona con publicaciones de <b>tu propia</b> cuenta profesional (Business/Creator). El token se usa únicamente desde tu navegador. Mirá el README.</p>
+    </div>
+
+    <div id="panePaste" hidden>
+      <label for="pasted">Comentarios</label>
+      <textarea id="pasted" rows="7" placeholder="Un comentario por línea:&#10;@usuario1 me encanta @amigo1 @amigo2&#10;usuario2: quiero participar&#10;usuario3"></textarea>
+      <p class="hint">Formato: <code>usuario</code>, <code>@usuario texto</code> o <code>usuario: texto</code>. Podés exportar los comentarios con cualquier herramienta y pegarlos acá.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Reglas</h2>
+    <div class="grid">
+      <div>
+        <label for="nWinners">Ganadores</label>
+        <input id="nWinners" type="number" min="1" max="50" value="1">
+      </div>
+      <div>
+        <label for="nBackups">Suplentes</label>
+        <input id="nBackups" type="number" min="0" max="50" value="1">
+      </div>
+      <div>
+        <label for="minMentions">Menciones mínimas</label>
+        <input id="minMentions" type="number" min="0" max="10" value="0">
+      </div>
+      <div>
+        <label for="keyword">Palabra clave <span class="opt">(opcional)</span></label>
+        <input id="keyword" type="text" placeholder="ej: participo">
+      </div>
+    </div>
+    <label for="exclude">Excluir usuarios <span class="opt">(separados por coma)</span></label>
+    <input id="exclude" type="text" placeholder="tucuenta, otracuenta" autocomplete="off">
+    <p class="hint">Cada usuario participa una sola vez, sin importar cuántos comentarios haga.</p>
+  </section>
+
+  <button id="go" class="primary">Sortear</button>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="stage" class="stage" hidden>
+    <div id="roulette" class="roulette" hidden>
+      <div class="avatar big pulse" id="rAvatar"></div>
+      <p id="rName" class="rname">@…</p>
+    </div>
+    <div id="results"></div>
+    <p id="summary" class="hint center"></p>
+    <button id="again" class="ghost" hidden>Volver a sortear</button>
+  </section>
+
+  <footer>Sorteo hecho con <code>crypto.getRandomValues</code>. Las fotos de perfil se cargan desde unavatar.io cuando están disponibles.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
